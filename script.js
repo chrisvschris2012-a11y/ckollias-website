@@ -741,6 +741,8 @@ document.addEventListener("DOMContentLoaded", () => {
       "drawer-open"
     );
 
+    window.ckolliasAnalytics?.track("service_details_open");
+
   }
 
 
@@ -1654,6 +1656,8 @@ document.addEventListener("DOMContentLoaded", () => {
       "drawer-open"
     );
 
+    window.ckolliasAnalytics?.track("knowledge_details_open");
+
   }
 
 
@@ -1972,6 +1976,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 message
               );
 
+
+              // Record only an allowlisted action after the server accepts the form.
+              window.ckolliasAnalytics?.formSuccess(form);
 
               form.reset();
 
