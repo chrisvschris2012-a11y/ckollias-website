@@ -97,11 +97,24 @@
       }
     }
   }
+  // A first or changed preference is an operational count, not a visitor identity.
+  // Never send the current page, referrer, form contents, cookies, or any identifier.
+  function reportChoice(choice) {
+    if (choice !== "allow" && choice !== "deny") return;
+    try {
+      void fetch(choice === "allow" ? "/consent-metrics/allow.txt" : "/consent-metrics/deny.txt", {
+        method: "GET", credentials: "omit", cache: "no-store",
+        referrerPolicy: "no-referrer", mode: "same-origin", keepalive: true
+      }).catch(() => {});
+    } catch {}
+  }
   function setChoice(choice) {
+    const changed = consent !== choice;
     consent = choice;
     consentTime = Date.now();
     let persisted = false;
     try { localStorage.setItem(consentKey, JSON.stringify({choice, time: consentTime})); persisted = true; } catch {}
+    if (changed) reportChoice(choice);
     if (choice === "allow") {
       if (tagLoaded) {
         window["ga-disable-" + MEASUREMENT_ID] = false;
@@ -126,10 +139,10 @@
   banner.setAttribute("aria-label", "Προαιρετικά στατιστικά επισκεψιμότητας");
   banner.hidden = true;
   // Constant first-party markup, never sourced from user inputs.
-  banner.innerHTML = '<div><strong>Προαιρετικά στατιστικά</strong><p>Με την άδειά σου χρησιμοποιούμε Google Analytics μόνο για να βελτιώνουμε την ιστοσελίδα. Δεν καταγράφουμε περιεχόμενο φορμών ή χρησιμοποιούμε διαφημιστική παρακολούθηση. <a href="/privacy.html#analytics">Πολιτική Απορρήτου</a></p></div><div class="analytics-consent-actions"><button type="button" data-analytics-choice="deny">Απόρριψη</button><button type="button" data-analytics-choice="allow">Αποδοχή στατιστικών</button></div>';
+  banner.innerHTML = '<div class="analytics-consent-copy"><strong>Στατιστικά επισκεψιμότητας (προαιρετικά)</strong><p>Με την άδειά σου, το Google Analytics μάς βοηθά να καταλάβουμε ποιες σελίδες και λειτουργίες είναι χρήσιμες. Δεν καταγράφουμε περιεχόμενο φορμών και δεν κάνουμε διαφημιστική παρακολούθηση. Μετράμε συνολικά τις επιλογές σου στον δικό μας διακομιστή, χωρίς πρόσθετα αναγνωριστικά. Μπορείς να συνεχίσεις είτε αποδεχτείς είτε αρνηθείς. <a href="/privacy.html#analytics">Πολιτική Απορρήτου</a></p></div><div class="analytics-consent-actions"><button type="button" data-analytics-choice="deny">Απόρριψη στατιστικών</button><button type="button" data-analytics-choice="allow">Αποδοχή στατιστικών</button></div>';
   document.body.appendChild(banner);
   banner.addEventListener("click", e => {
-    const choice = e.target.closest("[data-analytics-choice]")?.dataset.analyticsChoice;
+    const choice = e.target?.closest?.("[data-analytics-choice]")?.dataset.analyticsChoice;
     if (choice === "allow" || choice === "deny") setChoice(choice);
   });
   const footer = document.querySelector(".footer-bottom") || document.querySelector(".career-legal-link") || document.querySelector("footer");
