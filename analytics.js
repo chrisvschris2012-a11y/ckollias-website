@@ -139,7 +139,7 @@
   banner.setAttribute("aria-label", "Προαιρετικά στατιστικά επισκεψιμότητας");
   banner.hidden = true;
   // Constant first-party markup, never sourced from user inputs.
-  banner.innerHTML = '<div class="analytics-consent-copy"><strong>Στατιστικά επισκεψιμότητας (προαιρετικά)</strong><p>Με την άδειά σου, το Google Analytics μάς βοηθά να καταλάβουμε ποιες σελίδες και λειτουργίες είναι χρήσιμες. Δεν καταγράφουμε περιεχόμενο φορμών και δεν κάνουμε διαφημιστική παρακολούθηση. Μετράμε συνολικά τις επιλογές σου στον δικό μας διακομιστή, χωρίς πρόσθετα αναγνωριστικά. Μπορείς να συνεχίσεις είτε αποδεχτείς είτε αρνηθείς. <a href="/privacy.html#analytics">Πολιτική Απορρήτου</a></p></div><div class="analytics-consent-actions"><button type="button" data-analytics-choice="deny">Απόρριψη στατιστικών</button><button type="button" data-analytics-choice="allow">Αποδοχή στατιστικών</button></div>';
+  banner.innerHTML = '<div class="analytics-consent-copy"><strong>Στατιστικά επισκεψιμότητας (προαιρετικά)</strong><p>Με την άδειά σου, χρησιμοποιώ cookies του Google Analytics για να καταλαβαίνω τι είναι χρήσιμο στο site. Δεν καταγράφω περιεχόμενο φορμών ούτε κάνω διαφημιστική παρακολούθηση. Μετρώ συγκεντρωτικά τις αποδοχές και τις απορρίψεις. Συνεχίζεις ελεύθερα, όποια κι αν είναι η επιλογή σου. <a href="/privacy.html#analytics">Πολιτική Απορρήτου</a></p></div><div class="analytics-consent-actions"><button type="button" data-analytics-choice="deny">Απόρριψη στατιστικών</button><button type="button" data-analytics-choice="allow">Αποδοχή στατιστικών</button></div>';
   document.body.appendChild(banner);
   banner.addEventListener("click", e => {
     const choice = e.target?.closest?.("[data-analytics-choice]")?.dataset.analyticsChoice;
