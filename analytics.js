@@ -132,13 +132,13 @@
     const choice = e.target.closest("[data-analytics-choice]")?.dataset.analyticsChoice;
     if (choice === "allow" || choice === "deny") setChoice(choice);
   });
-  const footer = document.querySelector(".footer-bottom") || document.querySelector("footer");
+  const footer = document.querySelector(".footer-bottom") || document.querySelector(".career-legal-link") || document.querySelector("footer");
   const prefs = document.createElement("button");
   prefs.type = "button";
   prefs.className = "analytics-preferences";
   prefs.textContent = "Ρυθμίσεις στατιστικών";
   prefs.addEventListener("click", () => { banner.hidden = !banner.hidden; if (!banner.hidden) banner.querySelector("button")?.focus(); });
-  (footer || document.body).prepend(prefs);
+  if (footer) footer.prepend(prefs); else document.body.appendChild(prefs);
   consent = readConsent();
   if (consent === "allow") loadTag();
   else {

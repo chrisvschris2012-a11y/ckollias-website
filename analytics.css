@@ -26,3 +26,6 @@
 
 /* Keep the control above the fixed Netlify badge on narrow screens. */
 @media (max-width: 720px) { .footer-bottom:has(.analytics-preferences) { padding-bottom: 3rem; } }
+
+.career-legal-link:has(.analytics-preferences) { padding-bottom: 3.5rem; }
+.career-legal-link .analytics-preferences { margin-inline-end: .75rem; }
