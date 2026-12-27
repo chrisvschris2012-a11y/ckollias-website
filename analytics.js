@@ -138,7 +138,7 @@
   prefs.className = "analytics-preferences";
   prefs.textContent = "Ρυθμίσεις στατιστικών";
   prefs.addEventListener("click", () => { banner.hidden = !banner.hidden; if (!banner.hidden) banner.querySelector("button")?.focus(); });
-  (footer || document.body).appendChild(prefs);
+  (footer || document.body).prepend(prefs);
   consent = readConsent();
   if (consent === "allow") loadTag();
   else {
