@@ -52,10 +52,10 @@ body[data-page="home"] .hero-grid { align-items: start; }
    Stage 3: the service titles softly fade in. */
 @media (prefers-reduced-motion: no-preference) {
   .hero-services {
-    animation: hero-services-open-space 650ms cubic-bezier(.45, 0, .25, 1) 650ms both;
+    animation: hero-services-open-space 1200ms cubic-bezier(.45, 0, .25, 1) 650ms both;
   }
   .hero-services-grid {
-    animation: hero-services-reveal-titles 550ms ease 1480ms both;
+    animation: hero-services-reveal-titles 1000ms ease 2150ms both;
   }
   @keyframes hero-services-open-space {
     from { grid-template-rows: 0fr; margin-top: 0; }
