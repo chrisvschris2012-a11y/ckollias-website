@@ -1,0 +1,157 @@
+/* Site-wide service showcase: the detailed service content remains on the homepage. */
+:root {
+  --services-dock-height: 88px;
+  --services-dock-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+}
+body:has(.services-dock) {
+  padding-bottom: calc(var(--services-dock-height) + var(--services-dock-bottom) + 14px);
+}
+.services-dock {
+  box-sizing: border-box;
+  position: fixed;
+  z-index: 980;
+  left: 50%;
+  bottom: var(--services-dock-bottom);
+  transform: translateX(-50%);
+  width: min(1180px, calc(100% - 32px));
+  height: var(--services-dock-height);
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  padding: 8px 10px 8px 16px;
+  color: #173a45;
+  background: rgba(253, 251, 247, .97);
+  border: 1px solid rgba(36, 76, 86, .17);
+  border-radius: 20px;
+  box-shadow: 0 10px 34px rgba(22, 49, 57, .15), 0 2px 6px rgba(22, 49, 57, .06);
+  backdrop-filter: blur(14px);
+}
+.services-dock-heading {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: -.015em;
+  color: #274c57;
+  padding-inline-end: 10px;
+  border-inline-end: 1px solid #dfe5e3;
+  white-space: nowrap;
+}
+.services-dock-hint { display: none; }
+.services-dock-track {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #9fbfc3 transparent;
+  padding: 2px 3px 4px;
+  scroll-snap-type: x proximity;
+}
+.services-dock-link {
+  flex: 1 0 82px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  border: 1px solid #dfe8e7;
+  border-radius: 12px;
+  background: #f3f8f6;
+  color: #214e5b;
+  padding: 5px 8px;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  scroll-snap-align: start;
+  transition: background .2s ease, border-color .2s ease, color .2s ease;
+}
+.services-dock-link[data-quick-service="family"] { flex-grow: 1.12; flex-basis: 110px; }
+.services-dock-link[data-quick-service="investment"] { flex-grow: 1.45; flex-basis: 150px; }
+.services-dock-link[data-quick-service="finance"] { flex-basis: 108px; }
+.services-dock-link svg {
+  display: block; flex-shrink: 0; width: 23px; height: 23px;
+  fill: none; stroke: currentColor; stroke-width: 1.55;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.services-dock-link:hover {
+  background: #e0efed;
+  border-color: #9cbdbe;
+  color: #0e4b54;
+}
+.services-dock-link:focus-visible {
+  outline: 2px solid #1e6c77; outline-offset: -2px;
+  background: #e0efed;
+}
+body[data-page="career"] .services-dock {
+  background: rgba(13, 30, 48, .97);
+  border-color: #40596c;
+  box-shadow: 0 8px 32px #0005;
+  color: #edf4f6;
+}
+body[data-page="career"] .services-dock-heading { color: #d7e5ed; border-color: #40596c; }
+body[data-page="career"] .services-dock-link {
+  background: #172f46; color: #e5eef5; border-color: #3a566b;
+}
+body[data-page="career"] .services-dock-link:hover,
+body[data-page="career"] .services-dock-link:focus-visible {
+  background: #294861; border-color: #8bacbf; color: #fff;
+}
+body.drawer-open .services-dock,
+body:has(.main-nav.open) .services-dock,
+body:has(input:focus, textarea:focus, select:focus) .services-dock {
+  visibility: hidden;
+  pointer-events: none;
+}
+/* Keep both consent choices unobstructed without changing consent or tracking. */
+body:has(.services-dock) .analytics-consent {
+  bottom: max(4.25rem, calc(var(--services-dock-bottom) + var(--services-dock-height) + 10px));
+  max-height: calc(100dvh - var(--services-dock-bottom) - var(--services-dock-height) - 22px);
+  overflow-y: auto;
+}
+@media (max-width: 960px) {
+  :root { --services-dock-height: 102px; }
+  .services-dock {
+    width: calc(100% - 20px);
+    flex-direction: column;
+    padding: 7px 8px;
+    gap: 5px;
+    border-radius: 16px;
+  }
+  .services-dock-heading {
+    border: 0;
+    justify-content: space-between;
+    padding: 0 4px;
+    font-size: 12px;
+  }
+  .services-dock-hint { display: inline; font-size: 10.5px; font-weight: 550; opacity: .8; }
+  .services-dock-track { flex: 1 1 0; gap: 6px; padding: 2px 3px 4px; }
+  .services-dock-link { flex: 1 0 88px; font-size: 11px; }
+  .services-dock-link[data-quick-service="family"] { flex-basis: 115px; }
+  .services-dock-link[data-quick-service="investment"] { flex-basis: 145px; }
+  .services-dock-link svg { width: 21px; height: 21px; }
+}
+@media (max-height: 480px) and (max-width: 960px) {
+  :root { --services-dock-height: 68px; --services-dock-bottom: 6px; }
+  .services-dock { flex-direction: row; align-items: stretch; }
+  .services-dock-heading { flex-direction: column; justify-content: center; gap: 4px; }
+  .services-dock-link { flex-direction: row; flex-basis: 110px; gap: 5px; padding: 3px 6px; }
+  .services-dock-link[data-quick-service="family"] { flex-basis: 150px; }
+  .services-dock-link[data-quick-service="investment"] { flex-basis: 190px; }
+  .services-dock-link[data-quick-service="finance"] { flex-basis: 135px; }
+  .services-dock-link svg { width: 17px; height: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .services-dock-link { transition: none; }
+}
+@media print {
+  .services-dock { display: none !important; }
+  body:has(.services-dock) { padding-bottom: 0; }
+}
