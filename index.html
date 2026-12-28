@@ -34,9 +34,9 @@
 
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="analytics.css">
+  <link rel="stylesheet" href="hero-services.css">
   <!-- NETLIFY_FORM_DETECTION_ENABLED -->
   <!-- NETLIFY_REDEPLOY_2026_12_04 -->
-  <link rel="stylesheet" href="services-dock.css">
 </head>
 
 <body data-page="home">
@@ -125,23 +125,18 @@
             και να αποφασίσεις έχοντας όλη την εικόνα.
           </p>
 
-          <div class="hero-actions">
-
-            <a
-              href="#areas"
-              class="button button-primary"
-            >
-              Πού μπορώ να βοηθήσω
-              <span>→</span>
-            </a>
-
-            <a
-              href="#about"
-              class="button button-secondary"
-            >
-              Ποιος είμαι
-            </a>
-
+          <div class="hero-services" role="group" aria-label="Υπηρεσίες">
+            <div class="hero-services-clip">
+              <div class="hero-services-grid">
+                <button class="hero-service-button" type="button" aria-controls="serviceDrawer" data-service="health">Υγεία</button>
+                <button class="hero-service-button" type="button" aria-controls="serviceDrawer" data-service="family">Οικογένεια &amp; Εισόδημα</button>
+                <button class="hero-service-button" type="button" aria-controls="serviceDrawer" data-service="home">Κατοικία</button>
+                <button class="hero-service-button" type="button" aria-controls="serviceDrawer" data-service="car">Αυτοκίνητο</button>
+                <button class="hero-service-button" type="button" aria-controls="serviceDrawer" data-service="business">Επιχείρηση</button>
+                <button class="hero-service-button" type="button" aria-controls="serviceDrawer" data-service="investment">Αποταμίευση / Επένδυση / Σύνταξη</button>
+                <button class="hero-service-button" type="button" aria-controls="serviceDrawer" data-service="finance">Χρηματοδότηση</button>
+              </div>
+            </div>
           </div>
 
           <div class="principle-card">
@@ -554,7 +549,6 @@
           <button
             class="area-row reveal"
             type="button"
-            id="service-health"
             data-service="health"
           >
 
@@ -582,7 +576,6 @@
           <button
             class="area-row reveal"
             type="button"
-            id="service-family"
             data-service="family"
           >
 
@@ -609,7 +602,6 @@
           <button
             class="area-row reveal"
             type="button"
-            id="service-home"
             data-service="home"
           >
 
@@ -637,7 +629,6 @@
           <button
             class="area-row reveal"
             type="button"
-            id="service-car"
             data-service="car"
           >
 
@@ -664,7 +655,6 @@
           <button
             class="area-row reveal"
             type="button"
-            id="service-business"
             data-service="business"
           >
 
@@ -692,7 +682,6 @@
           <button
             class="area-row reveal"
             type="button"
-            id="service-investment"
             data-service="investment"
           >
 
@@ -719,7 +708,6 @@
           <button
             class="area-row reveal"
             type="button"
-            id="service-finance"
             data-service="finance"
           >
 
@@ -1399,24 +1387,9 @@
   </div>
 
 
-  <!-- FLOATING SERVICE SHOWCASE -->
-  <nav class="services-dock" aria-label="Γρήγορη πρόσβαση στις υπηρεσίες">
-    <div class="services-dock-heading">Οι υπηρεσίες μου <span class="services-dock-hint" aria-hidden="true">Σύρε →</span></div>
-    <div class="services-dock-track">
-      <a class="services-dock-link" data-quick-service="health" href="#service-health" aria-controls="serviceDrawer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-8-4.8-8-11.2C4 6.6 6.2 4.5 9 4.5c1.5 0 2.5.7 3 1.8.5-1.1 1.5-1.8 3-1.8 2.8 0 5 2.1 5 5.3C20 16.2 12 21 12 21Z"/><path d="M3 12h5l2-3 3.2 6 2-3H21"/></svg><span>Υγεία</span></a>
-      <a class="services-dock-link" data-quick-service="family" href="#service-family" aria-controls="serviceDrawer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M15.5 3.6a4 4 0 0 1 0 7.8M20 21v-2a4 4 0 0 0-3-3.9"/><circle cx="10" cy="7.5" r="4"/></svg><span>Οικογένεια &amp; Εισόδημα</span></a>
-      <a class="services-dock-link" data-quick-service="home" href="#service-home" aria-controls="serviceDrawer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7M5 9v12h14V9M10 21v-7h4v7"/></svg><span>Κατοικία</span></a>
-      <a class="services-dock-link" data-quick-service="car" href="#service-car" aria-controls="serviceDrawer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 11 1.8-5.3A2 2 0 0 1 8.7 4h6.6a2 2 0 0 1 1.9 1.7L19 11M5 11h14a2 2 0 0 1 2 2v4H3v-4a2 2 0 0 1 2-2ZM5 17v3m14-3v3M7 14h1m8 0h1"/></svg><span>Αυτοκίνητο</span></a>
-      <a class="services-dock-link" data-quick-service="business" href="#service-business" aria-controls="serviceDrawer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18M10 13v2h4v-2"/></svg><span>Επιχείρηση</span></a>
-      <a class="services-dock-link" data-quick-service="investment" href="#service-investment" aria-controls="serviceDrawer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20V4m0 16h16M8 16l4-5 3 2 5-7m-5 0h5v5"/></svg><span>Αποταμίευση / Επένδυση / Σύνταξη</span></a>
-      <a class="services-dock-link" data-quick-service="finance" href="#service-finance" aria-controls="serviceDrawer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10h16M6 10v8m4-8v8m4-8v8m4-8v8M3 18h18M3 21h18M3 8l9-5 9 5Z"/></svg><span>Χρηματοδότηση</span></a>
-    </div>
-  </nav>
-
   <script src="analytics.js"></script>
   <script src="script.js"></script>
   <script src="homepage-scroll.js?v=2"></script>
-  <script src="services-dock.js"></script>
 
 </body>
 </html>
