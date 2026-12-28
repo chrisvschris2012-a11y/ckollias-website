@@ -49,6 +49,19 @@ body[data-page="home"] .hero-grid { align-items: start; }
 }
 .hero-service-button span { min-width: 0; }
 .hero-service-button[data-service="investment"] { grid-column: span 2; }
+/* Keep the long financing title together on all sizes. */
+.hero-service-button[data-service="finance"] {
+  gap: 4px;
+  padding-inline: 4px;
+  font-size: 11px;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+.hero-service-button[data-service="finance"] svg {
+  width: 17px;
+  height: 17px;
+  flex-basis: 17px;
+}
 .hero-service-button:hover {
   background: var(--sky-700, #14565f);
   border-color: var(--sky-700, #14565f);
@@ -87,7 +100,7 @@ body[data-page="home"] .hero-grid { align-items: start; }
     to { opacity: 1; visibility: visible; transform: translateY(0); }
   }
 }
-@media (min-width: 1051px) and (max-width: 1250px), (max-width: 520px) {
+@media (min-width: 1051px) and (max-width: 1250px), (max-width: 640px) {
   .hero-services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero-service-button[data-service="investment"] { grid-column: span 1; }
   .hero-service-button:last-child { grid-column: span 2; }

@@ -73,7 +73,7 @@
     toggle.setAttribute("data-ui-sound-toggle", "");
     // Fixed local icon markup. The other career ambient switch is unchanged.
     toggle.innerHTML = '<svg class="ui-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/></svg><svg class="ui-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12 1 5 5m0-5-5 5"/></svg>';
-    header.prepend(toggle);
+    header.append(toggle);
     updateToggle();
     toggle.addEventListener("click", () => {
       enabled = !enabled;

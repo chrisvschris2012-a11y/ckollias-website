@@ -1,4 +1,4 @@
-/* Homepage-only, bidirectional section settling with an interruptible glide. */
+/* Homepage-only, bidirectional section settling to the first readable line. */
 (() => {
   "use strict";
 
@@ -58,15 +58,35 @@
       !isInteractive(document.activeElement);
   }
 
-  function glideTo(target) {
+  function sectionTarget(section) {
+    // All homepage sections have a first title/label. Offset geometry ignores
+    // the temporary translateY of the existing reveal-in animations.
+    const firstLine = section.querySelector(".section-label, .eyebrow, h1, h2");
+    let top = 0;
+    if (firstLine) {
+      for (let node = firstLine; node; node = node.offsetParent) {
+        top += node.offsetTop;
+      }
+    } else {
+      top = window.scrollY + section.getBoundingClientRect().top;
+    }
+    const headerBottom = Math.max(0,
+      Math.min(window.innerHeight, header?.getBoundingClientRect().bottom || 0));
+    const maxY = Math.max(0, root.scrollHeight - window.innerHeight);
+    // Keep a small, readable gap below the fixed navigation, not a whole
+    // section's decorative top padding.
+    return Math.min(maxY, Math.max(0, top - headerBottom - 10));
+  }
+
+  function glideTo(section) {
     const startY = window.scrollY;
-    const distance = target - startY;
+    const distance = sectionTarget(section) - startY;
     if (Math.abs(distance) < 9) return;
     resetIntent();
 
     // Explicit frames override the page's native smooth scrolling. A slower,
     // eased glide gives the incoming section time to reveal its content.
-    const duration = Math.min(1150, Math.max(680, 580 + Math.abs(distance) * 1.05));
+    const duration = Math.min(1750, Math.max(680, 580 + Math.abs(distance) * 1.05));
     const glide = { frame: 0, startTime: null };
     animation = glide;
 
@@ -79,7 +99,10 @@
       if (glide.startTime === null) glide.startTime = timestamp;
       const progress = Math.min(1, (timestamp - glide.startTime) / duration);
       const eased = 0.5 - Math.cos(progress * Math.PI) / 2;
-      const y = progress === 1 ? target : startY + distance * eased;
+      // Recalculate the destination as layout settles (including the hero's
+      // new expanding showcase), so the last frame lands on the actual line.
+      const target = sectionTarget(section);
+      const y = progress === 1 ? target : startY + (target - startY) * eased;
       window.scrollTo({ top: y, behavior: "instant" });
       if (progress < 1) {
         glide.frame = window.requestAnimationFrame(frame);
@@ -104,7 +127,6 @@
     if (usableHeight <= 0) return;
 
     const currentY = window.scrollY;
-    const maxY = Math.max(0, root.scrollHeight - viewportHeight);
     const candidates = intentDirection > 0
       ? sections.slice(1)
       : sections.slice(0, -1).reverse();
@@ -115,25 +137,19 @@
         Math.max(rect.top, viewportTop));
       if (visible <= usableHeight * 0.5) continue;
 
-      let target;
       if (intentDirection > 0) {
-        // Only a section entering from below; never snap back to its start.
-        if (rect.top <= viewportTop + 8 || rect.top >= viewportHeight) continue;
-        target = currentY + rect.top - viewportTop;
+        // Only an incoming section whose first line is still below the header.
+        if (rect.top >= viewportHeight || rect.bottom <= viewportTop) continue;
       } else {
-        // Only a section entering from above. For long sections, land at
-        // their lower edge so scrolling upward never skips unread content.
+        // A previous section is entering from above. Its first line, not its
+        // bottom edge, is the destination even when the section is tall.
         if (rect.bottom >= viewportHeight - 8 || rect.bottom <= viewportTop ||
             rect.top >= viewportTop - 8) continue;
-        const height = rect.bottom - rect.top;
-        target = height > usableHeight
-          ? currentY + rect.bottom - viewportHeight
-          : currentY + rect.top - viewportTop;
       }
 
-      target = Math.min(maxY, Math.max(0, target));
+      const target = sectionTarget(section);
       if ((target - currentY) * intentDirection <= 8) continue;
-      glideTo(target);
+      glideTo(section);
       return;
     }
   }
