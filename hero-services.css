@@ -17,10 +17,11 @@ body[data-page="home"] .hero-grid { align-items: start; }
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 7px;
   box-sizing: border-box;
   min-height: 52px;
   min-width: 0;
-  padding: 8px 7px;
+  padding: 8px 6px;
   margin: 0;
   background: rgba(242, 249, 248, .9);
   color: var(--sky-700, #14565f);
@@ -35,6 +36,18 @@ body[data-page="home"] .hero-grid { align-items: start; }
   cursor: pointer;
   transition: background .2s ease, color .2s ease, border-color .2s ease;
 }
+.hero-service-button svg {
+  display: block;
+  width: 21px;
+  height: 21px;
+  flex: 0 0 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hero-service-button span { min-width: 0; }
 .hero-service-button[data-service="investment"] { grid-column: span 2; }
 .hero-service-button:hover {
   background: var(--sky-700, #14565f);
@@ -51,11 +64,19 @@ body[data-page="home"] .hero-grid { align-items: start; }
    Stage 2: it stays empty briefly.
    Stage 3: the service titles softly fade in. */
 @media (prefers-reduced-motion: no-preference) {
-  .hero-services {
-    animation: hero-services-open-space 1200ms cubic-bezier(.45, 0, .25, 1) 650ms both;
+  html.hero-services-waiting .hero-services {
+    grid-template-rows: 0fr;
+    margin-top: 0;
   }
-  .hero-services-grid {
-    animation: hero-services-reveal-titles 1000ms ease 2150ms both;
+  html.hero-services-waiting .hero-services-grid {
+    opacity: 0;
+    visibility: hidden;
+  }
+  html.hero-services-playing .hero-services {
+    animation: hero-services-open-space 1900ms cubic-bezier(.45, 0, .25, 1) both;
+  }
+  html.hero-services-playing .hero-services-grid {
+    animation: hero-services-reveal-titles 1500ms ease 2400ms both;
   }
   @keyframes hero-services-open-space {
     from { grid-template-rows: 0fr; margin-top: 0; }

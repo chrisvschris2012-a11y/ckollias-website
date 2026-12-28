@@ -742,6 +742,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     window.ckolliasAnalytics?.track("service_details_open");
+    window.ckolliasUISound?.play("open");
 
   }
 
@@ -1657,6 +1658,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     window.ckolliasAnalytics?.track("knowledge_details_open");
+    window.ckolliasUISound?.play("open");
 
   }
 
@@ -1979,6 +1981,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
               // Record only an allowlisted action after the server accepts the form.
               window.ckolliasAnalytics?.formSuccess(form);
+              window.ckolliasUISound?.play("success");
 
               form.reset();
 
