@@ -1,4 +1,4 @@
-/* Homepage-only, gentle forward snapping after a manual downward scroll. */
+/* Homepage-only, bidirectional section settling with an interruptible glide. */
 (() => {
   "use strict";
 
@@ -10,24 +10,39 @@
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const root = document.scrollingElement || document.documentElement;
   const passive = { passive: true };
-  const settleDelay = 140;
+  const settleDelay = 110;
   const intentDuration = 1500;
   let previousY = window.scrollY;
-  let downwardIntentUntil = 0;
-  let snapLockUntil = 0;
+  let intentUntil = 0;
+  let intentDirection = 0;
+  let lastDirection = 0;
   let timer = 0;
   let touch = null;
-  let lastDirection = 0;
+  let animation = null;
 
-  const clearTimer = () => {
+  function clearTimer() {
     window.clearTimeout(timer);
     timer = 0;
-  };
+  }
 
   function resetIntent() {
-    downwardIntentUntil = 0;
+    intentUntil = 0;
+    intentDirection = 0;
     lastDirection = 0;
     clearTimer();
+  }
+
+  function stopGlide() {
+    if (animation) {
+      window.cancelAnimationFrame(animation.frame);
+      animation = null;
+    }
+    previousY = window.scrollY;
+  }
+
+  function resetNavigation() {
+    stopGlide();
+    resetIntent();
   }
 
   function isInteractive(node) {
@@ -43,11 +58,44 @@
       !isInteractive(document.activeElement);
   }
 
+  function glideTo(target) {
+    const startY = window.scrollY;
+    const distance = target - startY;
+    if (Math.abs(distance) < 9) return;
+    resetIntent();
+
+    // Explicit frames override the page's native smooth scrolling. A slower,
+    // eased glide gives the incoming section time to reveal its content.
+    const duration = Math.min(1150, Math.max(680, 580 + Math.abs(distance) * 1.05));
+    const glide = { frame: 0, startTime: null };
+    animation = glide;
+
+    function frame(timestamp) {
+      if (animation !== glide) return;
+      if (!canSnap()) {
+        resetNavigation();
+        return;
+      }
+      if (glide.startTime === null) glide.startTime = timestamp;
+      const progress = Math.min(1, (timestamp - glide.startTime) / duration);
+      const eased = 0.5 - Math.cos(progress * Math.PI) / 2;
+      const y = progress === 1 ? target : startY + distance * eased;
+      window.scrollTo({ top: y, behavior: "instant" });
+      if (progress < 1) {
+        glide.frame = window.requestAnimationFrame(frame);
+      } else {
+        animation = null;
+        previousY = window.scrollY;
+      }
+    }
+    glide.frame = window.requestAnimationFrame(frame);
+  }
+
   function snapAfterManualScroll() {
     timer = 0;
-    const now = performance.now();
-    if (lastDirection !== 1 || now > downwardIntentUntil ||
-        now < snapLockUntil || !canSnap()) return;
+    if (touch || animation || !canSnap() ||
+        !intentDirection || intentDirection !== lastDirection ||
+        performance.now() > intentUntil) return;
 
     const viewportHeight = window.innerHeight;
     const viewportTop = Math.max(0,
@@ -57,97 +105,128 @@
 
     const currentY = window.scrollY;
     const maxY = Math.max(0, root.scrollHeight - viewportHeight);
+    const candidates = intentDirection > 0
+      ? sections.slice(1)
+      : sections.slice(0, -1).reverse();
 
-    // Skip sections already passed so a long section can be read normally.
-    for (const section of sections.slice(1)) {
+    for (const section of candidates) {
       const rect = section.getBoundingClientRect();
-      if (rect.top <= viewportTop + 8 || rect.top >= viewportHeight) continue;
       const visible = Math.max(0, Math.min(rect.bottom, viewportHeight) -
         Math.max(rect.top, viewportTop));
       if (visible <= usableHeight * 0.5) continue;
 
-      const target = Math.min(maxY, Math.max(0, currentY + rect.top - viewportTop));
-      if (target <= currentY + 8) return;
+      let target;
+      if (intentDirection > 0) {
+        // Only a section entering from below; never snap back to its start.
+        if (rect.top <= viewportTop + 8 || rect.top >= viewportHeight) continue;
+        target = currentY + rect.top - viewportTop;
+      } else {
+        // Only a section entering from above. For long sections, land at
+        // their lower edge so scrolling upward never skips unread content.
+        if (rect.bottom >= viewportHeight - 8 || rect.bottom <= viewportTop ||
+            rect.top >= viewportTop - 8) continue;
+        const height = rect.bottom - rect.top;
+        target = height > usableHeight
+          ? currentY + rect.bottom - viewportHeight
+          : currentY + rect.top - viewportTop;
+      }
 
-      // Programmatic movement must not trigger another automatic section jump.
-      resetIntent();
-      snapLockUntil = now + 800;
-      window.scrollTo({ top: target, behavior: "smooth" });
+      target = Math.min(maxY, Math.max(0, target));
+      if ((target - currentY) * intentDirection <= 8) continue;
+      glideTo(target);
       return;
     }
   }
 
-  function markDownwardIntent() {
-    if (canSnap() && performance.now() >= snapLockUntil) {
-      downwardIntentUntil = performance.now() + intentDuration;
+  function markIntent(direction) {
+    // Every intentional wheel/touch movement may take control back instantly.
+    if (animation) stopGlide();
+    if (!canSnap()) {
+      resetIntent();
+      return;
+    }
+    if (direction !== intentDirection) {
+      clearTimer();
+      lastDirection = 0;
+    }
+    intentDirection = direction;
+    intentUntil = performance.now() + intentDuration;
+  }
+
+  function scheduleSettle() {
+    clearTimer();
+    if (!touch && intentDirection && intentDirection === lastDirection &&
+        performance.now() <= intentUntil && canSnap()) {
+      timer = window.setTimeout(snapAfterManualScroll, settleDelay);
     }
   }
 
   window.addEventListener("wheel", (event) => {
     if (event.ctrlKey || isInteractive(event.target)) {
-      resetIntent();
+      resetNavigation();
       return;
     }
-    if (event.deltaY > 0 && Math.abs(event.deltaY) >= Math.abs(event.deltaX)) {
-      markDownwardIntent();
-    } else if (event.deltaY < 0) {
-      resetIntent();
+    if (Math.abs(event.deltaY) >= Math.abs(event.deltaX) && event.deltaY !== 0) {
+      markIntent(Math.sign(event.deltaY));
+    } else {
+      resetNavigation();
     }
   }, passive);
 
   window.addEventListener("touchstart", (event) => {
-    resetIntent();
+    resetNavigation();
     touch = event.touches.length === 1 && !isInteractive(event.target)
       ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
   }, passive);
 
   window.addEventListener("touchmove", (event) => {
     if (!touch || event.touches.length !== 1) {
-      resetIntent();
+      resetNavigation();
       touch = null;
       return;
     }
     const point = event.touches[0];
     const dy = touch.y - point.clientY;
     const dx = Math.abs(touch.x - point.clientX);
-    if (dy > 4 && dy > dx) markDownwardIntent();
-    else if (dy < -4 || dx > Math.abs(dy)) resetIntent();
+    if (Math.abs(dy) > 4 && Math.abs(dy) > dx) markIntent(Math.sign(dy));
+    else if (dx > Math.abs(dy)) resetIntent();
     touch = { x: point.clientX, y: point.clientY };
   }, passive);
 
-  window.addEventListener("touchend", () => { touch = null; }, passive);
+  window.addEventListener("touchend", () => {
+    touch = null;
+    scheduleSettle();
+  }, passive);
   window.addEventListener("touchcancel", () => {
     touch = null;
-    resetIntent();
+    resetNavigation();
   }, passive);
 
   window.addEventListener("scroll", () => {
     const y = window.scrollY;
     const difference = y - previousY;
     previousY = y;
-    if (difference < 0) {
+    if (animation || difference === 0) return;
+    const direction = Math.sign(difference);
+    if (direction !== intentDirection) {
       resetIntent();
       return;
     }
-    if (difference === 0) return;
-    lastDirection = 1;
-    clearTimer();
-    const now = performance.now();
-    if (now <= downwardIntentUntil && now >= snapLockUntil && canSnap()) {
-      // Allow native touch/trackpad momentum to settle before the gentle nudge.
-      downwardIntentUntil = now + intentDuration;
-      timer = window.setTimeout(snapAfterManualScroll, settleDelay);
+    lastDirection = direction;
+    if (performance.now() <= intentUntil) {
+      // Wait until native touch/trackpad momentum has settled.
+      intentUntil = performance.now() + intentDuration;
+      scheduleSettle();
     }
   }, passive);
 
-  // Keyboard, navigation, focus, split-screen/resize and overlays remain native.
-  document.addEventListener("keydown", resetIntent, true);
-  document.addEventListener("click", resetIntent, true);
-  document.addEventListener("focusin", resetIntent, true);
-  window.addEventListener("hashchange", resetIntent);
-  window.addEventListener("resize", () => {
-    previousY = window.scrollY;
-    resetIntent();
-  }, passive);
-  reducedMotion.addEventListener?.("change", resetIntent);
+  // Keyboard, anchors, scrollbars, focus changes, overlays and resize
+  // keep their native behavior, and interrupt any running glide.
+  document.addEventListener("keydown", resetNavigation, true);
+  document.addEventListener("pointerdown", resetNavigation, true);
+  document.addEventListener("click", resetNavigation, true);
+  document.addEventListener("focusin", resetNavigation, true);
+  window.addEventListener("hashchange", resetNavigation);
+  window.addEventListener("resize", resetNavigation, passive);
+  reducedMotion.addEventListener?.("change", resetNavigation);
 })();
