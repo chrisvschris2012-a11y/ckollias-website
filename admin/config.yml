@@ -51,6 +51,22 @@ collections:
                   - label: "Βασικές έννοιες"
                     value: "basics"
 
+              - label: "Θεματικό γραφικό"
+                name: "illustration"
+                widget: "select"
+                required: false
+                default: "auto"
+                hint: "Αν δεν επιλεγεί γραφικό, εμφανίζεται αυτόματα ένα σχετικό με την κατηγορία."
+                options:
+                  - { label: "Αυτόματο (ανά κατηγορία)", value: "auto" }
+                  - { label: "Απαλλαγή / εκπιπτόμενο ποσό", value: "medical-deductible" }
+                  - { label: "Ρόλοι ασφαλιστηρίου", value: "policy-roles" }
+                  - { label: "Σύγκριση προγραμμάτων υγείας", value: "health-plan" }
+                  - { label: "Ετήσιο / ισόβιο", value: "coverage-duration" }
+                  - { label: "Ασφαλιζόμενη αξία κατοικίας", value: "home-value" }
+                  - { label: "Επαγγελματική αστική ευθύνη", value: "professional-liability" }
+                  - { label: "Καλύψεις αυτοκινήτου", value: "car-coverage" }
+
               - label: "Διάρκεια"
                 name: "duration"
                 widget: "string"

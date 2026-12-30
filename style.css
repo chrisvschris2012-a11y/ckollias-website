@@ -4933,3 +4933,54 @@ body[data-page="home"] {
     transition: none;
   }
 }
+
+/* Local editorial vector illustrations for the knowledge library. */
+.knowledge-art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  transition: transform 0.45s ease;
+}
+.knowledge-graphic.has-illustration {
+  min-height: 0;
+  aspect-ratio: 8 / 5;
+}
+.knowledge-graphic.has-illustration::after {
+  display: none;
+}
+.knowledge-graphic.has-illustration .graphic-index {
+  color: #364d55;
+  background: rgba(255,255,255,.82);
+  border-radius: 12px;
+  padding: 5px 8px;
+  opacity: 1;
+  font-size: 9px;
+}
+.knowledge-card-play {
+  position: absolute;
+  z-index: 4;
+  right: 14px;
+  bottom: 14px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--gray-950);
+  background: rgba(255,255,255,.92);
+  box-shadow: 0 3px 14px rgba(30,49,56,.14);
+}
+.featured-visual.has-illustration .play-button { z-index: 3; }
+.knowledge-open:hover .knowledge-art,
+.knowledge-open:focus-visible .knowledge-art {
+  transform: scale(1.035);
+}
+@media (prefers-reduced-motion: reduce) {
+  .knowledge-art { transition: none; }
+  .knowledge-open:hover .knowledge-art,
+  .knowledge-open:focus-visible .knowledge-art { transform: none; }
+}

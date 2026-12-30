@@ -981,12 +981,30 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
-  function getYouTubeThumbnail() {
+  const knowledgeIllustrations = Object.freeze({
+    "medical-deductible": "assets/images/knowledge/medical-deductible.svg",
+    "policy-roles": "assets/images/knowledge/policy-roles.svg",
+    "health-plan": "assets/images/knowledge/health-plan.svg",
+    "coverage-duration": "assets/images/knowledge/coverage-duration.svg",
+    "home-value": "assets/images/knowledge/home-value.svg",
+    "professional-liability": "assets/images/knowledge/professional-liability.svg",
+    "car-coverage": "assets/images/knowledge/car-coverage.svg"
+  });
+  const defaultKnowledgeIllustrations = Object.freeze({
+    health: "medical-deductible",
+    basics: "policy-roles",
+    property: "home-value",
+    business: "professional-liability",
+    car: "car-coverage"
+  });
 
-    // Privacy-first: do not contact YouTube/Google just to render the library.
-    // The YouTube iframe is created only after the visitor explicitly opens a video.
-    return "";
-
+  function getKnowledgeIllustration(item) {
+    // All art is local and allowlisted. No YouTube/Google request until a
+    // visitor explicitly opens the video dialog.
+    const key = Object.hasOwn(knowledgeIllustrations, item.illustration)
+      ? item.illustration
+      : defaultKnowledgeIllustrations[item.category] || "policy-roles";
+    return knowledgeIllustrations[key] || knowledgeIllustrations["policy-roles"];
   }
 
 
@@ -1039,64 +1057,14 @@ document.addEventListener("DOMContentLoaded", () => {
       );
 
 
-    const thumbnail =
-      getYouTubeThumbnail(
-        item.youtube_url
-      );
+    const illustration = getKnowledgeIllustration(item);
 
-
-    const visualContent =
-      thumbnail
-        ? `
-          <img
-            src="${escapeHtml(thumbnail)}"
-            alt=""
-            style="
-              position:absolute;
-              inset:0;
-              width:100%;
-              height:100%;
-              object-fit:cover;
-            "
-          >
-
-          <span
-            style="
-              position:absolute;
-              inset:0;
-              background:linear-gradient(
-                180deg,
-                rgba(20,35,45,.08),
-                rgba(20,35,45,.28)
-              );
-            "
-          ></span>
-
-          <span class="play-button">
-            ▶
-          </span>
-        `
-        : `
-          <span class="visual-circle circle-one"></span>
-          <span class="visual-circle circle-two"></span>
-          <span class="visual-circle circle-three"></span>
-
-          <div class="visual-center">
-
-            <span>
-              Featured
-            </span>
-
-            <strong>
-              ${escapeHtml(label)}
-            </strong>
-
-          </div>
-
-          <span class="play-button">
-            ${youtubeId ? "▶" : "01"}
-          </span>
-        `;
+    const visualContent = `
+      <img class="knowledge-art" src="${escapeHtml(illustration)}" alt="" decoding="async">
+      <span class="play-button">
+        ${youtubeId ? "▶" : "01"}
+      </span>
+    `;
 
 
     featuredKnowledgeContainer.innerHTML =
@@ -1107,7 +1075,7 @@ document.addEventListener("DOMContentLoaded", () => {
           data-knowledge-index="${item._index}"
         >
 
-          <div class="featured-visual">
+          <div class="featured-visual has-illustration">
             ${visualContent}
           </div>
 
@@ -1164,10 +1132,8 @@ document.addEventListener("DOMContentLoaded", () => {
               categoryVisuals.basics;
 
 
-            const thumbnail =
-              getYouTubeThumbnail(
-                item.youtube_url
-              );
+            const illustration = getKnowledgeIllustration(item);
+            const youtubeId = getYouTubeId(item.youtube_url);
 
 
             const cardNumber =
@@ -1180,59 +1146,11 @@ document.addEventListener("DOMContentLoaded", () => {
               );
 
 
-            const visualContent =
-              thumbnail
-                ? `
-                  <img
-                    src="${escapeHtml(thumbnail)}"
-                    alt=""
-                    style="
-                      position:absolute;
-                      inset:0;
-                      width:100%;
-                      height:100%;
-                      object-fit:cover;
-                    "
-                  >
-
-                  <span
-                    style="
-                      position:absolute;
-                      inset:0;
-                      background:linear-gradient(
-                        180deg,
-                        rgba(20,35,45,.05),
-                        rgba(20,35,45,.25)
-                      );
-                    "
-                  ></span>
-
-                  <span
-                    style="
-                      position:relative;
-                      z-index:4;
-                      width:52px;
-                      height:52px;
-                      display:grid;
-                      place-items:center;
-                      border-radius:50%;
-                      background:rgba(255,255,255,.9);
-                      color:#242b2d;
-                      font-size:17px;
-                    "
-                  >
-                    ▶
-                  </span>
-                `
-                : `
-                  <span class="graphic-index">
-                    ${cardNumber}
-                  </span>
-
-                  <strong>
-                    ${escapeHtml(visual.symbol)}
-                  </strong>
-                `;
+            const visualContent = `
+              <img class="knowledge-art" src="${escapeHtml(illustration)}" alt="" loading="lazy" decoding="async">
+              <span class="graphic-index">${cardNumber}</span>
+              ${youtubeId ? '<span class="knowledge-card-play" aria-hidden="true">▶</span>' : ""}
+            `;
 
 
             return `
@@ -1244,7 +1162,7 @@ document.addEventListener("DOMContentLoaded", () => {
               >
 
                 <div
-                  class="knowledge-graphic ${escapeHtml(visual.className)}"
+                  class="knowledge-graphic has-illustration ${escapeHtml(visual.className)}"
                   style="position:relative;"
                 >
                   ${visualContent}
