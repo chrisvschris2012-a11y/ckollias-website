@@ -1510,6 +1510,8 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
 
+  let knowledgeTrigger = null;
+
   function renderKnowledgeVideo(
     item
   ) {
@@ -1572,7 +1574,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   function openKnowledgeDrawerByIndex(
-    index
+    index, trigger
   ) {
 
     if (
@@ -1633,9 +1635,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
+    knowledgeTrigger = trigger || document.activeElement;
     renderKnowledgeVideo(
       item
     );
+    knowledgeDrawer.scrollTop = 0;
 
 
     knowledgeDrawer.classList.add(
@@ -1657,6 +1661,7 @@ document.addEventListener("DOMContentLoaded", () => {
       "drawer-open"
     );
 
+    knowledgeClose?.focus({ preventScroll: true });
     window.ckolliasAnalytics?.track("knowledge_details_open");
     window.ckolliasUISound?.play("open");
 
@@ -1667,7 +1672,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (
       !knowledgeDrawer ||
-      !knowledgeBackdrop
+      !knowledgeBackdrop ||
+      !knowledgeDrawer.classList.contains("show")
     ) {
       return;
     }
@@ -1682,6 +1688,10 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
 
+    if (knowledgeTrigger?.isConnected) {
+      knowledgeTrigger.focus({ preventScroll: true });
+    }
+    knowledgeTrigger = null;
     knowledgeDrawer.setAttribute(
       "aria-hidden",
       "true"
@@ -1744,7 +1754,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ) {
 
         openKnowledgeDrawerByIndex(
-          index
+          index, item
         );
 
       }
@@ -1788,7 +1798,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ) {
 
         openKnowledgeDrawerByIndex(
-          index
+          index, item
         );
 
       }
@@ -1816,6 +1826,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
   }
 
+
+  if (knowledgeDrawer) {
+    knowledgeDrawer.addEventListener("keydown", (event) => {
+      if (event.key !== "Tab" || !knowledgeDrawer.classList.contains("show")) return;
+      const focusable = Array.from(knowledgeDrawer.querySelectorAll(
+        'button:not([disabled]), a[href], input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])'
+      )).filter((el) => el.getClientRects().length > 0);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+  }
 
   loadKnowledgeData();
 
